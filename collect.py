@@ -1,3 +1,4 @@
+import re
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -12,19 +13,34 @@ FEEDS = {
     "Ars Technica": "https://feeds.arstechnica.com/arstechnica/index",
     "TechCrunch": "https://techcrunch.com/feed/",
     "Wired AI": "https://www.wired.com/feed/tag/ai/latest/rss",
+    # More tech and AI
+    "Engadget": "https://www.engadget.com/rss.xml",
+    "TechCrunch AI": "https://techcrunch.com/category/artificial-intelligence/feed/",
+    "MIT Tech Review": "https://www.technologyreview.com/feed/",
+    "OpenAI": "https://openai.com/news/rss.xml",
+    "Google AI": "https://blog.google/technology/ai/rss/",
     # Hollywood and entertainment
+    "Hollywood Reporter": "https://www.hollywoodreporter.com/feed/",
+    "Rolling Stone": "https://www.rollingstone.com/feed/",
+    "Billboard": "https://www.billboard.com/feed/",
+    "IndieWire": "https://www.indiewire.com/feed/",
     "Variety": "https://variety.com/feed/",
     "Deadline": "https://deadline.com/feed/",
     "TMZ": "https://www.tmz.com/rss.xml",
 }
 
 PER_FEED = 5
+SUMMARIES = {}  # link -> the feed's own short description
 
 
 def fetch(url):
     request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 NewsDesk/0.1"})
     with urllib.request.urlopen(request, timeout=20) as response:
         return response.read()
+
+
+def clean(text):
+    return " ".join(re.sub(r"<[^>]+>", " ", text or "").split())[:1000]
 
 
 def parse(data):
@@ -36,6 +52,7 @@ def parse(data):
         link = (item.findtext("link") or "").strip()
         if title:
             stories.append((title, link))
+            SUMMARIES[link] = clean(item.findtext("description"))
     for entry in root.iter(atom + "entry"):  # Atom feeds, such as The Verge
         title = (entry.findtext(atom + "title") or "").strip()
         link = ""
@@ -44,6 +61,8 @@ def parse(data):
                 link = tag.get("href", "")
         if title:
             stories.append((title, link))
+            SUMMARIES[link] = clean(entry.findtext(atom + "summary")
+                                    or entry.findtext(atom + "content"))
     return stories
 
 
