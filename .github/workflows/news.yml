@@ -19,6 +19,7 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Check the feeds
+        timeout-minutes: 7
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -28,9 +29,10 @@ jobs:
           TOPIC_WORLD: ${{ secrets.TOPIC_WORLD }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
-        run: python3 watch.py --once
+        run: python3 -u watch.py --once
 
       - name: Save memory
+        if: always()
         run: |
           git config user.name "news-desk-bot"
           git config user.email "actions@users.noreply.github.com"
