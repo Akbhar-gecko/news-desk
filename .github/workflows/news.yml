@@ -22,6 +22,10 @@ jobs:
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          TOPIC_ENTERTAINMENT: ${{ secrets.TOPIC_ENTERTAINMENT }}
+          TOPIC_TECH: ${{ secrets.TOPIC_TECH }}
+          TOPIC_WORLD: ${{ secrets.TOPIC_WORLD }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
         run: python3 watch.py --once
