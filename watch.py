@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -43,18 +44,39 @@ def save_seen(seen):
         json.dump(seen, file)
 
 
-def check(seen):
-    for name, url in FEEDS.items():
+def download_all(wait=30):
+    """Read all feeds at once and give up on any that take too long."""
+    results = {}
+
+    def work(name, url):
         try:
-            stories = parse(fetch(url))
+            results[name] = parse(fetch(url))
         except Exception as error:
             print(name, "failed:", error)
-            continue
+
+    threads = [threading.Thread(target=work, args=feed, daemon=True) for feed in FEEDS.items()]
+    for thread in threads:
+        thread.start()
+    deadline = time.monotonic() + wait
+    for thread in threads:
+        thread.join(max(0, deadline - time.monotonic()))
+    finished = dict(results)
+    print("Read", len(finished), "of", len(FEEDS), "feeds. Missing:",
+          [name for name in FEEDS if name not in finished])
+    return finished
+
+
+def check(seen):
+    stop_at = time.monotonic() + 240  # leave the rest for the next run
+    for name, stories in download_all().items():
         first_time = name not in seen  # don't send a feed's old stories
         known = seen.get(name, [])
         for title, link in reversed(stories):
             if link in known:
                 continue
+            if not first_time and time.monotonic() > stop_at:
+                print("Out of time, continuing next run:", name)
+                break
             if not first_time:
                 try:
                     process(name, title, link, send)
