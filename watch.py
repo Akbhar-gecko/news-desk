@@ -21,8 +21,11 @@ def telegram(method, **fields):
         return json.load(response)
 
 
-def send(text):
-    telegram("sendMessage", chat_id=CHAT_ID, text=text)
+def send(text, topic=""):
+    fields = {"chat_id": CHAT_ID, "text": text}
+    if topic:
+        fields["message_thread_id"] = topic
+    telegram("sendMessage", **fields)
     print("Sent:", text.splitlines()[1])
     time.sleep(3)
 

@@ -1,14 +1,20 @@
 import json
+import os
 import re
 import time
 
 import publish
+import rewrite
 
 STORY_FILE = "stories.json"
 
 # Most X posts per 24 hours for each niche (Buffer's free plan allows about 33 a day)
-LIMITS = {"entertainment": 13, "tech": 13, "world": 5}
-GAP_MINUTES = 30  # shortest wait between two posts in the same niche
+LIMITS = {"entertainment": 18, "tech": 10, "world": 3}
+# Shortest wait in minutes between two posts in the same niche
+GAPS = {"entertainment": 20, "tech": 60, "world": 180}
+
+# Telegram topic for each niche (empty means the main chat)
+TOPICS = {niche: os.environ.get("TOPIC_" + niche.upper(), "").strip() for niche in LIMITS}
 
 WORLD = {"BBC World", "Al Jazeera", "The Guardian World"}
 ENTERTAINMENT = {"Variety", "Deadline", "TMZ", "Hollywood Reporter",
@@ -72,23 +78,23 @@ def process(name, title, link, send):
         status = "✋ HELD: check and post yourself"
     elif not (publish.KEY and publish.CHANNEL):
         status = "Not posted: Buffer is not set up"
-    elif len(posted) >= LIMITS[niche] or now - max(posted, default=0) < GAP_MINUTES * 60:
+    elif len(posted) >= LIMITS[niche] or now - max(posted, default=0) < GAPS[niche] * 60:
         status = "Not posted: limit for now"
     else:
-        short = title if len(title) <= 220 else title[:217] + "..."
+        text = rewrite.tweet(title, link)
         try:
-            publish.post(short + " (via " + name + ")\n" + link)
+            publish.post(text + "\n" + link)
             story["posted"] = now
             status = "✅ Posted to X"
         except Exception as error:
             status = "❌ Buffer failed: " + str(error)[:200]
 
     if not story["posted"]:
-        send(status + "\n" + name + ": " + title + "\n" + link)
+        send(status + "\n" + name + ": " + title + "\n" + link, TOPICS[niche])
         save(stories + [story])
         return
     save(stories + [story])  # saved first, so a Telegram error can't cause a double post
     try:
-        send(status + "\n" + name + ": " + title + "\n" + link)
+        send(status + "\n" + text + "\n" + link, TOPICS[niche])
     except Exception as error:
         print("Could not send:", error)
