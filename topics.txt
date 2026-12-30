@@ -6,7 +6,8 @@ MODE = only
 [FOLLOW]
 Trump
 Cuba
-OpenAI
+Elon Musk
+Sam Altman
 AI researcher
 Anthropic
 Jensen Huang
