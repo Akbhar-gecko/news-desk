@@ -58,15 +58,44 @@ def save(stories):
         json.dump(stories, file)
 
 
+def read_topics():
+    mode, lists, current = "prefer", {"[follow]": [], "[block]": []}, None
+    try:
+        with open("topics.txt", encoding="utf-8-sig") as file:
+            for line in file:
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                if line.lower().startswith("mode"):
+                    mode = line.split("=")[-1].strip().lower()
+                elif line.lower() in lists:
+                    current = line.lower()
+                elif current:
+                    lists[current].append(line)
+    except OSError:
+        pass
+    return mode, lists["[follow]"], lists["[block]"]
+
+
+def matches(title, topics):
+    """Whole words or phrases, ignoring capitals."""
+    return any(re.search(r"(?<!\w)" + r"\s*".join(map(re.escape, topic.split())) + r"(?!\w)",
+                         title, re.IGNORECASE) for topic in topics)
+
+
 def process(name, title, link, send):
     now = time.time()
     stories = [s for s in load() if now - s["time"] < 86400]
     new_words = words(title)
     niche = "world" if name in WORLD else "entertainment" if name in ENTERTAINMENT else "tech"
 
-    if re.search(JUNK, title, re.IGNORECASE):
+    mode, follow, block = read_topics()
+    followed = matches(title, follow)
+    if re.search(JUNK, title, re.IGNORECASE) or matches(title, block):
         return
-    if niche == "world" and not re.search(HOT + "|" + SENSITIVE, title, re.IGNORECASE):
+    if mode == "only" and not followed:
+        return
+    if niche == "world" and not followed and not re.search(HOT + "|" + SENSITIVE, title, re.IGNORECASE):
         return
     if any(similar(new_words, set(s["words"])) for s in stories):
         return  # already covered
@@ -78,7 +107,9 @@ def process(name, title, link, send):
         status = "✋ HELD: check and post yourself"
     elif not (publish.KEY and publish.CHANNEL):
         status = "Not posted: Buffer is not set up"
-    elif len(posted) >= LIMITS[niche] or now - max(posted, default=0) < GAPS[niche] * 60:
+    elif (len(posted) >= (LIMITS[niche] if followed or not follow or mode == "only"
+                          else LIMITS[niche] * 2 // 3)  # keep slots for followed topics
+          or now - max(posted, default=0) < (5 if followed else GAPS[niche]) * 60):
         status = "Not posted: limit for now"
     else:
         text = rewrite.tweet(title, link)

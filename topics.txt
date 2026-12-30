@@ -1,0 +1,14 @@
+# Edit this file to control what gets picked. Lines starting with # are ignored.
+# MODE = prefer : all news as usual, but FOLLOW topics get priority
+# MODE = only   : nothing gets through unless it matches a FOLLOW topic
+MODE = prefer
+
+[FOLLOW]
+Trump
+Cuba
+OpenAI
+Open AI
+
+[BLOCK]
+# one word or phrase per line, for example:
+# Kardashian
