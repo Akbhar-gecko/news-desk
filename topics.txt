@@ -6,14 +6,16 @@ MODE = only
 [FOLLOW]
 Trump
 Cuba
-Elon Musk
+Iran
 Sam Altman
 AI researcher
 Anthropic
 Jensen Huang
+Nvidia
 White House
 Marco Rubio
 Cuban strike
+Cuban attack
 
 [BLOCK]
 # one word or phrase per line, for example:
