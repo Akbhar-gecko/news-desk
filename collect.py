@@ -27,6 +27,8 @@ FEEDS = {
     "Variety": "https://variety.com/feed/",
     "Deadline": "https://deadline.com/feed/",
     "TMZ": "https://www.tmz.com/rss.xml",
+    "Screen Rant Movies": "https://screenrant.com/feed/movies/",
+    "Screen Rant TV": "https://screenrant.com/feed/tv-news/",
 }
 
 PER_FEED = 5
