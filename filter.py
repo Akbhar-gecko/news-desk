@@ -92,7 +92,10 @@ def process(name, title, link, send):
 
     mode, follow, block = read_topics()
     followed = matches(title, follow)
-    if re.search(JUNK, title, re.IGNORECASE) or matches(title, block):
+    checked = title
+    if name.startswith("Screen Rant"):  # let its reviews through
+        checked = re.sub(r"\breview\b", "", title, flags=re.IGNORECASE)
+    if re.search(JUNK, checked, re.IGNORECASE) or matches(title, block):
         return
     if mode == "only" and not followed:
         return
