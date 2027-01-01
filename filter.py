@@ -18,7 +18,8 @@ TOPICS = {niche: os.environ.get("TOPIC_" + niche.upper(), "").strip() for niche 
 
 WORLD = {"BBC World", "Al Jazeera", "The Guardian World"}
 ENTERTAINMENT = {"Variety", "Deadline", "TMZ", "Hollywood Reporter",
-                 "Rolling Stone", "Billboard", "IndieWire"}
+                 "Rolling Stone", "Billboard", "IndieWire",
+                 "Screen Rant Movies", "Screen Rant TV"}
 
 # Never alert on these
 JUNK = (r"\b(deals?|best|review|how to|gift|cheap|newsletter|podcast|streaming live|screenplay|"
