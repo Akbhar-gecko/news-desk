@@ -24,6 +24,7 @@ FEEDS = {
     "Screen Rant TV": "https://screenrant.com/feed/tv-news/",
     "TheWrap": "https://www.thewrap.com/feed/",
     "Page Six": "https://pagesix.com/feed/",
+    "The Blast": "https://theblast.com/feed/"
 }
 
 PER_FEED = 5
