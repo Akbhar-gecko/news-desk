@@ -9,9 +9,9 @@ import rewrite
 STORY_FILE = "stories.json"
 
 # Most X posts per 24 hours for each niche (Buffer's free plan allows about 33 a day)
-LIMITS = {"entertainment": 22, "world": 9}
+LIMITS = {"entertainment": 19, "world": 12}
 # Shortest wait in minutes between two posts in the same niche
-GAPS = {"entertainment": 20, "world": 60}
+GAPS = {"entertainment": 20, "world": 45}
 
 # Telegram topic for each niche (empty means the main chat)
 TOPICS = {niche: os.environ.get("TOPIC_" + niche.upper(), "").strip() for niche in LIMITS}
