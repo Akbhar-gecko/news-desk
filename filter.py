@@ -9,17 +9,16 @@ import rewrite
 STORY_FILE = "stories.json"
 
 # Most X posts per 24 hours for each niche (Buffer's free plan allows about 33 a day)
-LIMITS = {"entertainment": 18, "tech": 10, "world": 3}
+LIMITS = {"entertainment": 22, "world": 9}
 # Shortest wait in minutes between two posts in the same niche
-GAPS = {"entertainment": 20, "tech": 60, "world": 180}
+GAPS = {"entertainment": 20, "world": 60}
 
 # Telegram topic for each niche (empty means the main chat)
 TOPICS = {niche: os.environ.get("TOPIC_" + niche.upper(), "").strip() for niche in LIMITS}
 
-WORLD = {"BBC World", "Al Jazeera", "The Guardian World"}
-ENTERTAINMENT = {"Variety", "Deadline", "TMZ", "Hollywood Reporter",
-                 "Rolling Stone", "Billboard", "IndieWire",
-                 "Screen Rant Movies", "Screen Rant TV"}
+# Any source not listed here counts as entertainment
+WORLD = {"BBC World", "Al Jazeera", "The Guardian World",
+         "France 24", "NPR World", "Foreign Policy"}
 
 # Never alert on these
 JUNK = (r"\b(deals?|best|review|how to|gift|cheap|newsletter|podcast|streaming live|screenplay|"
@@ -30,7 +29,7 @@ HOT = (r"\b(breaking|war|ceasefire|attacks?|strikes?|invades?|coup|resigns?|elec
 # These go to Telegram only, for you to check and post yourself
 SENSITIVE = (r"\b(dies|died|dead|death|killed|suicide|overdose|arrested|charged|accus\w+|alleg\w+|"
              r"rumou?rs?|rape|assault|abuse|shooting|murder)\b")
-HOLD_SOURCES = {"TMZ"}
+HOLD_SOURCES = {"TMZ", "Page Six"}
 
 STOP = set("a an the of to in on for and or with at by from is are as it its new after over "
            "how why what says said will be has have his her their this that more".split())
@@ -88,7 +87,7 @@ def process(name, title, link, send):
     now = time.time()
     stories = [s for s in load() if now - s["time"] < 86400]
     new_words = words(title)
-    niche = "world" if name in WORLD else "entertainment" if name in ENTERTAINMENT else "tech"
+    niche = "world" if name in WORLD else "entertainment"
 
     mode, follow, block = read_topics()
     followed = matches(title, follow)

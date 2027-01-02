@@ -4,31 +4,26 @@ import xml.etree.ElementTree as ET
 
 # Add or remove feeds here
 FEEDS = {
-    # Geopolitics
+    # Geopolitics (keep the same names in WORLD in filter.py)
     "BBC World": "https://feeds.bbci.co.uk/news/world/rss.xml",
     "Al Jazeera": "https://www.aljazeera.com/xml/rss/all.xml",
     "The Guardian World": "https://www.theguardian.com/world/rss",
-    # Tech and AI
-    "The Verge": "https://www.theverge.com/rss/index.xml",
-    "Ars Technica": "https://feeds.arstechnica.com/arstechnica/index",
-    "TechCrunch": "https://techcrunch.com/feed/",
-    "Wired AI": "https://www.wired.com/feed/tag/ai/latest/rss",
-    # More tech and AI
-    "Engadget": "https://www.engadget.com/rss.xml",
-    "TechCrunch AI": "https://techcrunch.com/category/artificial-intelligence/feed/",
-    "MIT Tech Review": "https://www.technologyreview.com/feed/",
-    "OpenAI": "https://openai.com/news/rss.xml",
-    "Google AI": "https://blog.google/technology/ai/rss/",
+    "France 24": "https://www.france24.com/en/rss",
+    "NPR World": "https://feeds.npr.org/1004/rss.xml",
+    "Foreign Policy": "https://foreignpolicy.com/feed/",
+
     # Hollywood and entertainment
+    "Variety": "https://variety.com/feed/",
+    "Deadline": "https://deadline.com/feed/",
+    "TMZ": "https://www.tmz.com/rss.xml",
     "Hollywood Reporter": "https://www.hollywoodreporter.com/feed/",
     "Rolling Stone": "https://www.rollingstone.com/feed/",
     "Billboard": "https://www.billboard.com/feed/",
     "IndieWire": "https://www.indiewire.com/feed/",
-    "Variety": "https://variety.com/feed/",
-    "Deadline": "https://deadline.com/feed/",
-    "TMZ": "https://www.tmz.com/rss.xml",
     "Screen Rant Movies": "https://screenrant.com/feed/movies/",
     "Screen Rant TV": "https://screenrant.com/feed/tv-news/",
+    "TheWrap": "https://www.thewrap.com/feed/",
+    "Page Six": "https://pagesix.com/feed/",
 }
 
 PER_FEED = 5
