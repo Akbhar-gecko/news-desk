@@ -31,6 +31,12 @@ SENSITIVE = (r"\b(dies|died|dead|death|killed|suicide|overdose|arrested|charged|
              r"rumou?rs?|rape|assault|abuse|shooting|murder)\b")
 HOLD_SOURCES = {"TMZ", "Page Six"}
 
+# Entertainment headlines that are lists or features, not events
+ARTICLE = (r"^(the\s+)?\d+\s+(\S+\s+){0,3}(movies|films|shows|series|things|reasons|times|"
+           r"characters|moments|performances|songs|albums|episodes)\b|"
+           r"\b(ranked|rankings?|explained|of all time|things you|you need to|you should|"
+           r"what to watch|where to (watch|stream)|how to)\b")
+
 STOP = set("a an the of to in on for and or with at by from is are as it its new after over "
            "how why what says said will be has have his her their this that more".split())
 
@@ -94,7 +100,10 @@ def process(name, title, link, send):
     checked = title
     if name.startswith("Screen Rant"):  # let its reviews through
         checked = re.sub(r"\breview\b", "", title, flags=re.IGNORECASE)
-    if re.search(JUNK, checked, re.IGNORECASE) or matches(title, block):
+    box_office = "box office" in title.lower()  # always wanted, even with "best"
+    if matches(title, block) or (not box_office and re.search(JUNK, checked, re.IGNORECASE)):
+        return
+    if niche == "entertainment" and not box_office and re.search(ARTICLE, title, re.IGNORECASE):
         return
     if mode == "only" and not followed:
         return
@@ -114,6 +123,9 @@ def process(name, title, link, send):
                           else LIMITS[niche] * 2 // 3)  # keep slots for followed topics
           or now - max(posted, default=0) < (5 if followed else GAPS[niche]) * 60):
         status = "Not posted: limit for now"
+    elif (niche == "entertainment" and not box_office and checked == title
+          and not rewrite.is_news(title)):
+        status = "Skipped: looks like an article"
     else:
         text = rewrite.tweet(title, link)
         try:
